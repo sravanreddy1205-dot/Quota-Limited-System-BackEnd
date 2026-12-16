@@ -94,5 +94,4 @@ curl -s $API/admin/users -H "Authorization: Bearer USER_TOKEN"   # 403 role cont
 - **Frontend (Vercel/Netlify):** Root dir `frontend`, build `npm run build`, output `dist`. Env: `VITE_API_URL=<backend URL>/api`. For SPA routing add a rewrite of all paths to `/index.html` (Netlify: `_redirects` containing `/* /index.html 200`; Vercel does this for Vite automatically in most cases, otherwise add `vercel.json`).
 
 ## 8. Live Links
-- Frontend: `<add your deployed frontend URL>`
-- Backend: `<add your deployed backend URL>`
+- Backend: `<https://quota-limited-system-backend.onrender.com/>'
