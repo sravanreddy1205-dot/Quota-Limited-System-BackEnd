@@ -87,3 +87,24 @@ exports.reports = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.cancelRequest = async (req, res, next) => {
+  try {
+    const { requestId } = req.params;
+    if (!mongoose.isValidObjectId(requestId)) return res.status(400).json({ message: 'Invalid request id' });
+
+    // Atomic status change, so the same request can never be refunded twice
+    const request = await RequestLog.findOneAndUpdate(
+      { _id: requestId, status: 'ACCEPTED' },
+      { $set: { status: 'CANCELLED' } },
+      { new: true }
+    );
+    if (!request) return res.status(409).json({ message: 'Only accepted requests can be cancelled' });
+
+    // Give one unit of quota back, never going below zero
+    await Quota.updateOne({ user: request.user, used: { $gt: 0 } }, { $inc: { used: -1 } });
+    res.json({ message: 'Request cancelled', request });
+  } catch (err) {
+    next(err);
+  }
+};
